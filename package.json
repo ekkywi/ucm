@@ -1,0 +1,15 @@
+{
+  "name": "ucm",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @ucm/web dev",
+    "dev:api": "pnpm --filter @ucm/api start:dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter @ucm/web build",
+    "build:api": "pnpm --filter @ucm/api build",
+    "db:generate": "pnpm --filter @ucm/api prisma:generate",
+    "db:migrate": "pnpm --filter @ucm/api prisma:migrate",
+    "db:push": "pnpm --filter @ucm/api prisma:push"
+  }
+}

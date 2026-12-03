@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ComplianceReport {
+  id             String   @id @default(cuid())
+  documentCode   String
+  periodLabel    String
+  sourceFilename String
+  sourceServer   String?
+  computerGroup  String?
+  collectedAt    String?
+  importedAt     DateTime @default(now())
+  totalComputers Int
+  compliant      Int
+  compliantNotes Int
+  nonCompliant   Int
+  exceptionCount Int
+  compliancePct  Float
+  failedComputers Int
+  neededComputers Int
+  reportPath     String?
+  items          ComplianceItem[]
+
+  @@index([importedAt])
+}
+
+model ComplianceItem {
+  id             String           @id @default(cuid())
+  reportId       String
+  report         ComplianceReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  computerName   String
+  needed         Int
+  installed      Int
+  failed         Int
+  noStatus       Int
+  status         String
+  priority       String
+  action         String
+  targetDate     String
+  note           String
+  pic            String           @default("IT")
+
+  @@index([reportId])
+  @@index([status])
+  @@index([computerName])
+}

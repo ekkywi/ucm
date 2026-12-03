@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ucm-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ucm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ucm}
+      POSTGRES_DB: ${POSTGRES_DB:-ucm}
+    volumes:
+      - ucm_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ucm} -d ${POSTGRES_DB:-ucm}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    container_name: ucm-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ucm}:${POSTGRES_PASSWORD:-ucm}@db:5432/${POSTGRES_DB:-ucm}?schema=public
+      API_PORT: 3847
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3848}
+      REPORT_DIR: /app/storage/reports
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "3847:3847"
+    volumes:
+      - ucm_reports:/app/storage/reports
+      - ucm_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3847}
+    container_name: ucm-web
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3847}
+    ports:
+      - "3848:3848"
+    depends_on:
+      - api
+
+volumes:
+  ucm_pg_data:
+  ucm_reports:
+  ucm_uploads:

@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ucm-db-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ucm
+      POSTGRES_PASSWORD: ucm
+      POSTGRES_DB: ucm
+    ports:
+      - "5432:5432"
+    volumes:
+      - ucm_pg_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ucm -d ucm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ucm_pg_dev:
